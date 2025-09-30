@@ -12,6 +12,7 @@
 #include <regex>
 #include <iostream>
 #include <array>
+#include "platform.h"
 #include "amdgpu.h"
 #include "nvidia.h"
 #include "gpu_metrics_util.h"
@@ -200,7 +201,7 @@ class GPUS {
         std::string get_pci_device_address(const std::string& drm_card_path);
         std::string get_driver(const std::string& node);
 
-        const std::array<std::string, 7> supported_drivers = {
+        const std::array<std::string_view, 7> supported_drivers = {
             "amdgpu", "nvidia", "i915", "xe", "panfrost", "msm_dpu", "msm_drm"
         };
 };

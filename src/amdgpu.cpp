@@ -1,3 +1,4 @@
+#include <chrono>
 #include <spdlog/spdlog.h>
 #include <thread>
 #ifdef __linux__
@@ -202,7 +203,7 @@ void AMDGPU::get_samples_and_copy(struct amdgpu_common_metrics metrics_buffer[ME
 				metrics_buffer[cur_sample_id].gpu_load_percent /= 100;
 			}
 
-			usleep(METRICS_POLLING_PERIOD_MS * 1000);
+			std::this_thread::sleep_for(std::chrono::milliseconds(METRICS_POLLING_PERIOD_MS * 1000));
 		}
 
 		if (stop_thread) break;
@@ -279,7 +280,7 @@ void AMDGPU::metrics_polling_thread() {
 	while (!stop_thread) {
 #ifndef TEST_ONLY
 		if (get_params()->no_display && !logger->is_active())
-			usleep(100000);
+			std::this_thread::sleep_for(std::chrono::milliseconds(100000));
 		else
 #endif
 			get_samples_and_copy(metrics_buffer, gpu_load_needs_dividing);
@@ -473,5 +474,5 @@ AMDGPU::AMDGPU(std::string pci_dev, uint32_t device_id, uint32_t vendor_id) {
 #endif
 
 	thread = std::thread(&AMDGPU::metrics_polling_thread, this);
-	pthread_setname_np(thread.native_handle(), "mangohud-amdgpu");
+	plt::thread_setname(thread.native_handle(), "mangohud-amdgpu");
 }

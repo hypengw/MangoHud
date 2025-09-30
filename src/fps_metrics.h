@@ -11,6 +11,7 @@
 #include <stdexcept>
 #include <iomanip>
 #include <spdlog/spdlog.h>
+#include "platform.h"
 
 struct metric_t {
     std::string name;
@@ -110,7 +111,7 @@ class fpsMetrics {
             if (!thread_init) {
                 thread = std::thread(&fpsMetrics::_thread, this);
                 // "mangohud-fpsmetrics" wouldn't fit in the 15 byte limit
-                pthread_setname_np(thread.native_handle(), "mangohud-fpsmet");
+                plt::thread_setname(thread.native_handle(), "mangohud-fpsmet");
             }
         };
 

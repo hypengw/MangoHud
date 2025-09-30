@@ -1,6 +1,7 @@
 #pragma once
 #ifndef __D3D11_IMPL_H__
 #define __D3D11_IMPL_H__
+#include <dxgi.h>
 #include <d3d11.h>
 namespace impl
 {

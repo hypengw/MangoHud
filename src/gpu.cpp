@@ -35,7 +35,7 @@ GPUS::GPUS() {
         }
 
         {
-            const std::string* d =
+            auto d =
                 std::find(std::begin(supported_drivers), std::end(supported_drivers), driver);
 
             if (d == std::end(supported_drivers)) {

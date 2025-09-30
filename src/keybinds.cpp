@@ -2,8 +2,10 @@
 #include <cstring>
 #include <array>
 #include <algorithm>
+#ifdef __linux__
 #include <unistd.h>
 #include "hud_elements.h"
+#endif
 #include "overlay.h"
 #include "timing.hpp"
 #include "logging.h"

@@ -23,7 +23,8 @@
 #ifdef _MSC_VER
     #include <d3d12.h>
 #else
-    #include "/usr/i686-w64-mingw32/include/d3d12.h"
+    #include <d3d12.h>
+    // #include "/usr/i686-w64-mingw32/include/d3d12.h"
 #endif
 #endif
 

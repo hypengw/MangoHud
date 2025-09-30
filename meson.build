@@ -3,7 +3,7 @@ project('MangoHud',
   version : 'v0.8.1',
   license : 'MIT',
   meson_version: '>=0.60.0',
-  default_options : ['buildtype=release', 'c_std=c99', 'cpp_std=c++14', 'warning_level=2']
+  default_options : ['buildtype=release', 'c_std=c99', 'cpp_std=c++20', 'warning_level=2']
 )
 
 cc = meson.get_compiler('c')
@@ -119,6 +119,15 @@ inc_common = [
 ]
 
 dep_pthread = dependency('threads')
+
+add_project_arguments(
+  [
+    '-DNOMINMAX',
+    '-DWIN32_LEAN_AND_MEAN',
+    '-D_CRT_NONSTDC_NO_WARNINGS',
+  ],
+  language : ['c', 'cpp'],
+)
 
 add_project_arguments(
   cc.get_supported_arguments([

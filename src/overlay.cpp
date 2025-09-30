@@ -33,6 +33,7 @@
 #include <libgen.h>
 #include <unistd.h>
 #endif
+#include "platform.h"
 
 namespace fs = ghc::filesystem;
 using namespace std;
@@ -193,7 +194,7 @@ struct hw_info_updater
    {
       thread = std::thread(&hw_info_updater::run, this);
       // Anything longer than this wouldn't fit in the 15 byte limit
-      pthread_setname_np(thread.native_handle(), "mangohud-hwinfo");
+      plt::thread_setname(thread.native_handle(), "mangohud-hwinfo");
    }
 
    ~hw_info_updater()

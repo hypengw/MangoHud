@@ -1,9 +1,9 @@
 #pragma once
 #include <fcntl.h>
-#include <unistd.h>
 #include <cstring>
 #ifdef __linux__
 #include <sys/wait.h>
+#include <unistd.h>
 #endif
 #include <string>
 #include <memory>
@@ -13,12 +13,13 @@ class Shell {
 private:
     int to_shell[2];
     int from_shell[2];
-    pid_t shell_pid;
     bool success;
     struct stat stat_buffer;
     bool runtime = false;
 
 #ifdef __linux__
+    pid_t shell_pid;
+
     void setNonBlocking(int fd) {
         int flags = fcntl(fd, F_GETFL, 0);
         fcntl(fd, F_SETFL, flags | O_NONBLOCK);

@@ -83,7 +83,7 @@ class NVIDIA {
         }
 
     private:
-        pid_t pid = getpid();
+        pid_t pid = plt::getpid();
         std::mutex metrics_mutex;
         gpu_metrics metrics;
         std::thread thread;

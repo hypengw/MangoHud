@@ -22,10 +22,9 @@ std::unique_ptr<Logger> logger;
 ofstream output_file;
 std::thread log_thread;
 
+#ifdef __linux__
 string exec(string command) {
-#ifndef _WIN32
     command = "unset LD_PRELOAD; " + command;
-#endif
     std::array<char, 128> buffer;
     std::string result;
     auto deleter = [](FILE* ptr){ pclose(ptr); };
@@ -38,8 +37,10 @@ string exec(string command) {
     }
     return result;
 }
+#endif
 
 static void upload_file(std::string logFile){
+#ifdef __linux__
   std::string command = "curl --include --request POST https://flightlessmango.com/logs -F 'log[game_id]=26506' -F 'log[user_id]=176' -F 'attachment=true' -A 'mangohud' ";
   command += " -F 'log[uploads][]=@" + logFile + "'";
 
@@ -47,9 +48,11 @@ static void upload_file(std::string logFile){
   std::string url = exec(command);
   std::cout << "upload url: " << url;
   exec("xdg-open " + url);
+#endif
 }
 
 static void upload_files(const std::vector<std::string>& logFiles){
+#ifdef __linux__
   std::string command = "curl --include --request POST https://flightlessmango.com/logs -F 'log[game_id]=26506' -F 'log[user_id]=176' -F 'attachment=true' -A 'mangohud' ";
   for (auto& file : logFiles)
     command += " -F 'log[uploads][]=@" + file + "'";
@@ -58,6 +61,7 @@ static void upload_files(const std::vector<std::string>& logFiles){
   std::string url = exec(command);
   std::cout << "upload url: " << url;
   exec("xdg-open " + url);
+#endif
 }
 
 static bool compareByFps(const logData &a, const logData &b)
@@ -269,7 +273,7 @@ void Logger::start_logging() {
   if(log_interval != 0){
     std::thread log_thread(&Logger::logging, this);
     // "mangohud-logging" wouldn't fit in the 15 byte limit
-    pthread_setname_np(log_thread.native_handle(), "mangohud-log");
+    plt::thread_setname(log_thread.native_handle(), "mangohud-log");
     log_thread.detach();
   }
 }

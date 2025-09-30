@@ -1,10 +1,106 @@
 #include "gpu_fdinfo.h"
+#include "platform.h"
 
 #ifndef TEST_ONLY
 #include "hud_elements.h"
 #endif
 
 namespace fs = ghc::filesystem;
+
+GPU_fdinfo::GPU_fdinfo(
+        const std::string module, const std::string pci_dev, const std::string drm_node,
+        const bool called_from_amdgpu_cpp
+    ): module(module)
+        , pci_dev(pci_dev)
+        , drm_node(drm_node)
+    {
+        SPDLOG_DEBUG("GPU driver is \"{}\"", module);
+
+        find_fd();
+        gather_fdinfo_data();
+
+        if (module == "i915") {
+            drm_engine_type = "drm-engine-render";
+            drm_memory_type = "drm-resident-local0";
+        } else if (module == "xe") {
+            drm_engine_type = "drm-total-cycles-rcs";
+            drm_memory_type = "drm-resident-vram0";
+        } else if (module == "amdgpu") {
+            drm_engine_type = "drm-engine-gfx";
+            drm_memory_type = "drm-memory-vram";
+        } else if (module == "msm_dpu") {
+            // msm driver does not report vram usage
+            drm_engine_type = "drm-engine-gpu";
+        } else if (module == "msm_drm") {
+            init_kgsl();
+        } else if (module == "panfrost") {
+            drm_engine_type = "drm-engine-fragment";
+            drm_memory_type = "drm-resident-memory";
+        }
+
+        if (fdinfo_data.size() > 0 &&
+            fdinfo_data[0].find(drm_memory_type) == fdinfo_data[0].end())
+        {
+            auto old_type = drm_memory_type;
+
+            if (module == "i915")
+                drm_memory_type = "drm-resident-system0";
+            else if (module == "xe")
+                drm_memory_type = "drm-resident-gtt";
+
+            SPDLOG_DEBUG(
+                "\"{}\" is not found, you probably have an integrated GPU. "
+                "Using \"{}\"", old_type, drm_memory_type
+            );
+        }
+
+        SPDLOG_DEBUG(
+            "drm_engine_type = {}, drm_memory_type = {}",
+            drm_engine_type, drm_memory_type
+        );
+
+        if (called_from_amdgpu_cpp)
+            return;
+
+        // i915: Documentation/ABI/testing/sysfs-driver-intel-i915-hwmon
+        // xe  : Documentation/ABI/testing/sysfs-driver-intel-xe-hwmon
+
+        if (module == "i915") {
+            hwmon_sensors["voltage"]     = { .rx = std::regex("in(0)_input") };
+            hwmon_sensors["fan_speed"]   = { .rx = std::regex("fan(1)_input") };
+            hwmon_sensors["temp"]        = { .rx = std::regex("temp(1)_input") };
+            hwmon_sensors["energy"]      = { .rx = std::regex("energy(1)_input") };
+            hwmon_sensors["power_limit"] = { .rx = std::regex("power(1)_max") };
+        } else if (module == "xe") {
+            hwmon_sensors["voltage"]     = { .rx = std::regex("in(1)_input") };
+            // technically, there are 3 fan sensors, but just pick first one
+            hwmon_sensors["fan_speed"]   = { .rx = std::regex("fan(1)_input") };
+            hwmon_sensors["temp"]        = { .rx = std::regex("temp(2)_input") };
+            hwmon_sensors["vram_temp"]   = { .rx = std::regex("temp(3)_input") };
+            hwmon_sensors["energy"]    = { .rx = std::regex("energy(2)_input") };
+            hwmon_sensors["power_limit"] = { .rx = std::regex("power(2)_max") };
+        } else {
+            // For everyone else just guess
+            hwmon_sensors["voltage"]   = { .rx = std::regex("in(\\d+)_input") };
+            hwmon_sensors["fan_speed"] = { .rx = std::regex("fan(\\d+)_input") };
+            hwmon_sensors["temp"]      = { .rx = std::regex("temp(\\d+)_input") };
+            hwmon_sensors["power"]     = { .rx = std::regex("power(\\d+)_input") };
+            hwmon_sensors["energy"]    = { .rx = std::regex("energy(\\d+)_input") };
+        }
+
+        find_hwmon_sensors();
+
+        if (module == "i915")
+            find_i915_gt_dir();
+        else if (module == "xe")
+            find_xe_gt_dir();
+
+        thread = std::thread(&GPU_fdinfo::main_thread, this);
+        // "mangohud-gpufdinfo" wouldn't fit in the 15 byte limit
+        plt::thread_setname(thread.native_handle(), "mangohud-gpufd");
+    }
+
+
 
 void GPU_fdinfo::find_fd()
 {

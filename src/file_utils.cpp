@@ -1,9 +1,11 @@
 #include "file_utils.h"
 #include "string_utils.h"
+#ifdef __linux__
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <dirent.h>
+#endif
 #include <limits.h>
 #include <fstream>
 #include <cstring>
