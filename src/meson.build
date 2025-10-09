@@ -32,6 +32,8 @@ conf_data.set('ld_libdir_mangohud', ld_libdir_mangohud)
 conf_data.set('cpu_family', host_machine.cpu_family())
 conf_data.set('version', describe_ver)
 
+pre_args += '-DMANGOHUD_PRIVATE'
+
 overlay_shaders = [
   'overlay.frag',
   'overlay.vert',
@@ -227,7 +229,7 @@ mangohud_shared_lib = shared_library(
   install: true
 )
 
-mangohud_opengl_shared_lib = shared_library(
+mangohud_opengl_shared_lib = shared_module(
   'MangoHud_opengl',
   mangohud_version,
   opengl_files,
