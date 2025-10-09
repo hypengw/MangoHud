@@ -331,6 +331,9 @@ if is_unixy
   )
 endif
 
+fs = import('fs')
+conf_data.set('mangohud_vk_lib', fs.name(mangohud_shared_lib.full_path()))
+
 configure_file(input : 'mangohud.json.in',
   output : '@0@.@1@.json'.format(meson.project_name(), host_machine.cpu_family()),
   configuration : conf_data,
