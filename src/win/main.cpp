@@ -56,14 +56,14 @@ void renderTypes() {
 
 int MainThread()
 {
-    ConsoleSetup();
-    printf("MangoHud Attached!\n");
-    renderTypes();
-    if (!render_types.empty()){
-        impl::d3d11::init();
-        impl::d3d12::init();
-        return 1;
-    }
+    // ConsoleSetup();
+    // printf("MangoHud Attached!\n");
+    // renderTypes();
+    // if (!render_types.empty()){
+    //     impl::d3d11::init();
+    //     impl::d3d12::init();
+    //     return 1;
+    // }
     return 0;
 }
 
