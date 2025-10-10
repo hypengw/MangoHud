@@ -1510,10 +1510,10 @@ static struct overlay_draw *before_present(struct swapchain_data *swapchain_data
    snapshot_swapchain_frame(swapchain_data);
 
    if (swapchain_data->sw_stats.n_frames > 0) {
-      compute_swapchain_display(swapchain_data);
-      draw = render_swapchain_display(swapchain_data, present_queue,
-                                      wait_semaphores, n_wait_semaphores,
-                                      imageIndex);
+       compute_swapchain_display(swapchain_data);
+       draw = render_swapchain_display(swapchain_data, present_queue,
+                                       wait_semaphores, n_wait_semaphores,
+                                       imageIndex);
    }
 
    return draw;
@@ -2100,9 +2100,9 @@ static const struct {
    ADD_HOOK(CreateSwapchainKHR),
    ADD_HOOK(QueuePresentKHR),
    ADD_HOOK(DestroySwapchainKHR),
-   // ADD_HOOK(CreateSampler),
+   ADD_HOOK(CreateSampler),
 
-   // ADD_HOOK(QueueSubmit),
+   ADD_HOOK(QueueSubmit),
 
    ADD_HOOK(CreateDevice),
    ADD_HOOK(DestroyDevice),
