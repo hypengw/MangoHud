@@ -7,6 +7,7 @@ namespace fs = ghc::filesystem;
 GPUS::GPUS() {
     std::set<std::string> gpu_entries;
 
+#ifdef __linux__
     for (const auto& entry : fs::directory_iterator("/sys/class/drm")) {
         if (!entry.is_directory())
             continue;
@@ -110,6 +111,8 @@ GPUS::GPUS() {
 
         break;
     }
+#else
+#endif
 
 }
 
