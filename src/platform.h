@@ -1,8 +1,12 @@
+#pragma once
+
 #include <string_view>
 #include <filesystem>
+#include <thread>
 
-#ifdef _WIN32
+#ifdef _MSVC_LANG
     #include <windows.h>
+
     using pid_t = DWORD;
 
     #define MANGOHUD_EXPORT __declspec(dllexport)
@@ -23,8 +27,9 @@
 
 namespace plt {
     using voidp = void*;
+    using thread_handle_t = std::thread::native_handle_type;
 
-    void thread_setname(voidp handle, std::string_view);
+    void thread_setname(thread_handle_t handle, std::string_view);
     auto home_path() -> std::filesystem::path;
     pid_t getpid();
 }

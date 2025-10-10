@@ -7,7 +7,7 @@
 #include "../platform.h"
 
 namespace plt {
-void thread_setname(voidp handle, std::string_view name) {
+void thread_setname(thread_handle_t handle, std::string_view name) {
     // pthread_setname_np expects a pthread_t and a C-string (max 16 chars including null)
     pthread_t thread = reinterpret_cast<pthread_t>(handle);
     char buf[16] = {};

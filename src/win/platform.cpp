@@ -7,10 +7,13 @@
 #include <string>
 
 #include <userenv.h>
+
+#ifdef _MSVC_LANG
 #pragma comment(lib, "userenv.lib")
+#endif
 
 namespace plt {
-	void thread_setname(voidp handle, std::string_view name) {
+	void thread_setname(thread_handle_t handle, std::string_view name) {
 #if _WIN32_WINNT >= 0x0A00 // Windows 10, version 1607+
 		// SetThreadDescription is available on Windows 10 1607+
 		using SetThreadDescription_t = HRESULT(WINAPI *)(HANDLE, PCWSTR);

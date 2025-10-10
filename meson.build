@@ -85,6 +85,8 @@ foreach b : ['bswap32', 'bswap64', 'clz', 'clzll', 'ctz', 'expect', 'ffs',
   endif
 endforeach
 
+platform_deps = []
+
 vulkan_wsi_args = []
 vulkan_wsi_deps = []
 
@@ -120,15 +122,20 @@ inc_common = [
 
 dep_pthread = dependency('threads')
 
-add_project_arguments(
-  [
-    '-DNOMINMAX',
-    '-DWIN32_LEAN_AND_MEAN',
-    '-D_CRT_NONSTDC_NO_WARNINGS',
-    '-D_CRT_SECURE_NO_WARNINGS'
-  ],
-  language : ['c', 'cpp'],
-)
+
+if host_machine.system() == 'windows'
+  platform_deps += cc.find_library('userenv')
+
+  add_project_arguments(
+    [
+      '-DNOMINMAX',
+      '-DWIN32_LEAN_AND_MEAN',
+      '-D_CRT_NONSTDC_NO_WARNINGS',
+      '-D_CRT_SECURE_NO_WARNINGS'
+    ],
+    language : ['c', 'cpp'],
+  )
+endif
 
 add_project_arguments(
   cc.get_supported_arguments([
