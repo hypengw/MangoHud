@@ -125,6 +125,7 @@ add_project_arguments(
     '-DNOMINMAX',
     '-DWIN32_LEAN_AND_MEAN',
     '-D_CRT_NONSTDC_NO_WARNINGS',
+    '-D_CRT_SECURE_NO_WARNINGS'
   ],
   language : ['c', 'cpp'],
 )
