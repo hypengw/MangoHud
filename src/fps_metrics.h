@@ -3,6 +3,7 @@
 #include <string>
 #include <memory>
 #include <thread>
+#include <sstream>
 #include <mesa/util/os_time.h>
 #include <numeric>
 #include <mutex>

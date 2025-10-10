@@ -1,5 +1,6 @@
 #include "gpu_fdinfo.h"
 #include "platform.h"
+#include <sstream>
 
 #ifndef TEST_ONLY
 #include "hud_elements.h"
@@ -66,26 +67,26 @@ GPU_fdinfo::GPU_fdinfo(
         // xe  : Documentation/ABI/testing/sysfs-driver-intel-xe-hwmon
 
         if (module == "i915") {
-            hwmon_sensors["voltage"]     = { .rx = std::regex("in(0)_input") };
-            hwmon_sensors["fan_speed"]   = { .rx = std::regex("fan(1)_input") };
-            hwmon_sensors["temp"]        = { .rx = std::regex("temp(1)_input") };
-            hwmon_sensors["energy"]      = { .rx = std::regex("energy(1)_input") };
-            hwmon_sensors["power_limit"] = { .rx = std::regex("power(1)_max") };
+            hwmon_sensors["voltage"]     = { std::regex("in(0)_input") };
+            hwmon_sensors["fan_speed"]   = { std::regex("fan(1)_input") };
+            hwmon_sensors["temp"]        = { std::regex("temp(1)_input") };
+            hwmon_sensors["energy"]      = { std::regex("energy(1)_input") };
+            hwmon_sensors["power_limit"] = { std::regex("power(1)_max") };
         } else if (module == "xe") {
-            hwmon_sensors["voltage"]     = { .rx = std::regex("in(1)_input") };
+            hwmon_sensors["voltage"]     = { std::regex("in(1)_input") };
             // technically, there are 3 fan sensors, but just pick first one
-            hwmon_sensors["fan_speed"]   = { .rx = std::regex("fan(1)_input") };
-            hwmon_sensors["temp"]        = { .rx = std::regex("temp(2)_input") };
-            hwmon_sensors["vram_temp"]   = { .rx = std::regex("temp(3)_input") };
-            hwmon_sensors["energy"]    = { .rx = std::regex("energy(2)_input") };
-            hwmon_sensors["power_limit"] = { .rx = std::regex("power(2)_max") };
+            hwmon_sensors["fan_speed"]   = { std::regex("fan(1)_input") };
+            hwmon_sensors["temp"]        = { std::regex("temp(2)_input") };
+            hwmon_sensors["vram_temp"]   = { std::regex("temp(3)_input") };
+            hwmon_sensors["energy"]    = { std::regex("energy(2)_input") };
+            hwmon_sensors["power_limit"] = { std::regex("power(2)_max") };
         } else {
             // For everyone else just guess
-            hwmon_sensors["voltage"]   = { .rx = std::regex("in(\\d+)_input") };
-            hwmon_sensors["fan_speed"] = { .rx = std::regex("fan(\\d+)_input") };
-            hwmon_sensors["temp"]      = { .rx = std::regex("temp(\\d+)_input") };
-            hwmon_sensors["power"]     = { .rx = std::regex("power(\\d+)_input") };
-            hwmon_sensors["energy"]    = { .rx = std::regex("energy(\\d+)_input") };
+            hwmon_sensors["voltage"]   = { std::regex("in(\\d+)_input") };
+            hwmon_sensors["fan_speed"] = { std::regex("fan(\\d+)_input") };
+            hwmon_sensors["temp"]      = { std::regex("temp(\\d+)_input") };
+            hwmon_sensors["power"]     = { std::regex("power(\\d+)_input") };
+            hwmon_sensors["energy"]    = { std::regex("energy(\\d+)_input") };
         }
 
         find_hwmon_sensors();
