@@ -10,6 +10,7 @@
 #include "string_utils.h"
 #include "version.h"
 #include "fps_metrics.h"
+#include "platform.h"
 
 using namespace std;
 
@@ -51,11 +52,11 @@ static void upload_file(std::string logFile){
 #endif
 }
 
-static void upload_files(const std::vector<std::string>& logFiles){
+static void upload_files(const std::vector<std::filesystem::path>& logFiles){
 #ifdef __linux__
   std::string command = "curl --include --request POST https://flightlessmango.com/logs -F 'log[game_id]=26506' -F 'log[user_id]=176' -F 'attachment=true' -A 'mangohud' ";
   for (auto& file : logFiles)
-    command += " -F 'log[uploads][]=@" + file + "'";
+    command += " -F 'log[uploads][]=@" + file.string() + "'";
 
   command += " | grep Location | cut -c11-";
   std::string url = exec(command);
@@ -252,7 +253,9 @@ Logger::Logger(const overlay_params* in_params)
     m_logging_on(false),
     m_values_valid(false)
 {
-  if(output_folder.empty()) output_folder = std::getenv("HOME");
+  if(output_folder.empty()) {
+    output_folder = plt::home_path();
+  }
   m_log_end = Clock::now() - 15s;
   SPDLOG_DEBUG("Logger constructed!");
 }
@@ -268,7 +271,7 @@ void Logger::start_logging() {
   if (program.empty())
       program = get_program_name();
 
-  m_log_files.emplace_back(output_folder + "/" + program + "_" + get_log_suffix());
+  m_log_files.emplace_back(output_folder / (program + "_" + get_log_suffix()));
 
   if(log_interval != 0){
     std::thread log_thread(&Logger::logging, this);
@@ -286,7 +289,7 @@ void Logger::stop_logging() {
 
   calculate_benchmark_data();
   output_file.close();
-  writeSummary(m_log_files.back());
+  writeSummary(m_log_files.back().string());
   clear_log_data();
 #ifdef __linux__
   control_client_check(HUDElements.params->control, global_control_client, gpu.c_str());
@@ -334,7 +337,7 @@ void Logger::notify_data_valid() {
 
 void Logger::upload_last_log() {
   if(m_log_files.empty()) return;
-  std::thread(upload_file, m_log_files.back()).detach();
+  std::thread(upload_file, m_log_files.back().string()).detach();
 }
 
 void Logger::upload_last_logs() {

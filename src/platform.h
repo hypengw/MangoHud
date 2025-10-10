@@ -1,4 +1,5 @@
 #include <string_view>
+#include <filesystem>
 
 #ifdef _WIN32
     #include <windows.h>
@@ -24,6 +25,6 @@ namespace plt {
     using voidp = void*;
 
     void thread_setname(voidp handle, std::string_view);
-
+    auto home_path() -> std::filesystem::path;
     pid_t getpid();
 }

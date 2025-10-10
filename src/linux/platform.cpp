@@ -19,6 +19,16 @@ void thread_setname(voidp handle, std::string_view name) {
 pid_t getpid() {
     return syscall(SYS_getpid);
 }
+
+
+auto home_path() -> std::filesystem::path {
+    const char* home = getenv("HOME");
+    if (home && *home) {
+        return std::filesystem::path(home);
+    }
+    return std::filesystem::path("/");
+}
+
 }
 
 

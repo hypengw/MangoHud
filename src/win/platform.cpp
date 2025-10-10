@@ -1,9 +1,13 @@
 #ifdef _WIN32
 
+#include "../platform.h"
+
 #include <windows.h>
 #include <string_view>
 #include <string>
-#include "../platform.h"
+
+#include <userenv.h>
+#pragma comment(lib, "userenv.lib")
 
 namespace plt {
 	void thread_setname(voidp handle, std::string_view name) {
@@ -27,6 +31,31 @@ namespace plt {
 		(void)name;
 #endif
 	}
+
+    auto home_path() -> std::filesystem::path {
+        std::filesystem::path out;
+        {
+            HANDLE hnd = ::GetCurrentProcess();
+            HANDLE token = nullptr;
+            BOOL ok = ::OpenProcessToken(hnd, TOKEN_QUERY, &token);
+            if (ok) {
+                DWORD dwBufferSize = 0;
+                // First call, to determine size of the strings (with '\0').
+                ok = ::GetUserProfileDirectoryW(token, nullptr, &dwBufferSize);
+                if (!ok && dwBufferSize != 0) {        // We got the required buffer size
+                    wchar_t *userDirectory = new wchar_t[dwBufferSize];
+                    // Second call, now we can fill the allocated buffer.
+                    ok = ::GetUserProfileDirectoryW(token, userDirectory, &dwBufferSize);
+                    if (ok) {
+                        out = userDirectory;
+                    }
+                    delete [] userDirectory;
+                }
+                ::CloseHandle(token);
+            }
+        }
+        return out;
+    }
 
 	pid_t getpid() {
 		return GetCurrentProcessId();

@@ -7,6 +7,7 @@
 #include <fstream>
 #include <chrono>
 #include <thread>
+#include <filesystem>
 #include <condition_variable>
 
 #include "timing.hpp"
@@ -59,14 +60,14 @@ public:
   void upload_last_log();
   void upload_last_logs();
   void calculate_benchmark_data();
-  std::string output_folder;
+  std::filesystem::path output_folder;
   const int64_t log_interval;
   const int64_t log_duration;
   bool autostart_init = false;
 
 private:
   std::vector<logData> m_log_array;
-  std::vector<std::string> m_log_files;
+  std::vector<std::filesystem::path> m_log_files;
   Clock::time_point m_log_start;
   Clock::time_point m_log_end;
   bool m_logging_on;
